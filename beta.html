@@ -134,5 +134,23 @@ codex mcp add den --url https://mcp.den.archi/mcp --bearer-token-env-var DEN_KEY
 <!-- 익명 방문 집계를 위한 1픽셀 이미지입니다. -->
 <img src="https://mcp.den.archi/pv.gif" alt="" width="1" height="1"
      referrerpolicy="no-referrer" style="position:absolute;width:1px;height:1px;opacity:0;pointer-events:none">
+<script>
+(function(){
+  var OK = ['smithery','landing','glama','pulsemcp','mcpso','github','mcpb','punkpeye','tensorblock','den_repo','den_registry','geeknews','disquiet','linkedin','xcom','threads','careerly','openchat','demo','direct','developer_community','aec_community','practice_article','mcp_directory','cursor','practical_reason_sequence','a220-txx','youtube','shorts','instagram','naver_blog','seminar','expo','press','newsletter'];
+  try {
+    var f=(new URLSearchParams(location.search).get('from')||'').toLowerCase();
+    var accepted=f&&OK.indexOf(f)>=0?f:'';
+    var homes=document.querySelectorAll('a[href="./"]');
+    for(var j=0;j<homes.length;j++)homes[j].href=accepted?'./?from='+encodeURIComponent(accepted):'./';
+    var links=document.querySelectorAll('a[href*="mcp.den.archi/signup"]');
+    for(var i=0;i<links.length;i++){
+      var signup=new URL(links[i].href);
+      signup.searchParams.set('via','landing');
+      if(accepted)signup.searchParams.set('from',accepted);
+      links[i].href=signup.toString();
+    }
+  } catch(e) { /* 표지가 없거나 거절되면 기존 landing 표지를 그대로 쓴다. */ }
+})();
+</script>
 </body>
 </html>
