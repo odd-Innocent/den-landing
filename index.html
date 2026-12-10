@@ -1071,6 +1071,8 @@ html.j-paging,html.j-pin{scroll-snap-type:none}
     // 무표식 방문도 via는 실리며, 허용되지 않은 출처를 만들지 않는다.
     var about = document.querySelectorAll('a[href^="about.html"]');
     for (var j = 0; j < about.length; j++) about[j].href = f && OK.indexOf(f) >= 0 ? 'about.html?from=' + encodeURIComponent(f) : 'about.html';
+    var guides = document.querySelectorAll('a[href^="beta.html"]');
+    for (var k = 0; k < guides.length; k++) guides[k].href = f && OK.indexOf(f) >= 0 ? 'beta.html?from=' + encodeURIComponent(f) : 'beta.html';
     var as = document.querySelectorAll('a[href*="mcp.den.archi/signup"]');
     for (var i = 0; i < as.length; i++) {
       var signup = new URL(as[i].href);
