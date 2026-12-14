@@ -1,0 +1,122 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+<meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1"><meta name="color-scheme" content="dark">
+<title>Claude에서 Den 연결하기 | AEC 전문 지식 큐레이팅 시스템</title>
+<meta name="description" content="Claude 플러그인 디렉터리의 「Den : AEC Curator」 커넥터로 Den을 연결하는 절차입니다. 주소 입력 없이 Den 계정으로 로그인하고 허용하면 연결됩니다.">
+<link rel="canonical" href="https://den.archi/guide-claude.html">
+<link rel="icon" type="image/png" sizes="32x32" href="assets/logo/favicon-32-light.png" media="(prefers-color-scheme: light)">
+<link rel="icon" type="image/png" sizes="32x32" href="assets/logo/favicon-32-dark.png" media="(prefers-color-scheme: dark)">
+<link rel="icon" href="favicon.ico" sizes="48x48">
+<link rel="apple-touch-icon" href="assets/logo/apple-touch-icon.png">
+<meta property="og:title" content="Claude에서 Den 연결하기 | AEC 전문 지식 큐레이팅 시스템">
+<meta property="og:description" content="Claude 플러그인 디렉터리의 「Den : AEC Curator」 커넥터로 Den을 연결하는 절차입니다. 주소 입력 없이 Den 계정으로 로그인하고 허용하면 연결됩니다.">
+<meta property="og:url" content="https://den.archi/guide-claude.html">
+<meta property="og:image" content="https://den.archi/assets/logo/og.png">
+<meta property="og:type" content="article">
+<meta property="og:site_name" content="Den">
+<meta property="og:locale" content="ko_KR">
+<meta name="twitter:card" content="summary_large_image">
+<style>
+:root{--bg:#161210;--panel:#1C1712;--ink:#EDE3D3;--mut:#B5A898;--line:rgba(234,224,208,.14);--ember:#E98B3D;--ember-soft:rgba(233,139,61,.12)}
+*{box-sizing:border-box}body{margin:0;background:var(--bg);color:var(--ink);font-family:'Pretendard','Apple SD Gothic Neo','Noto Sans KR',system-ui,sans-serif;line-height:1.7;word-break:keep-all;overflow-wrap:break-word}
+.wrap{max-width:860px;margin:0 auto;padding:48px 24px 80px}
+a{color:var(--ember)} h1{font-size:30px;font-weight:800;letter-spacing:-.03em;margin:0 0 8px}
+h2{font-size:20px;font-weight:800;margin:44px 0 12px;letter-spacing:-.02em}
+.sub{color:var(--mut);margin:0 0 24px}
+.card{background:var(--panel);border:1px solid var(--line);border-radius:12px;padding:18px 20px;margin:14px 0}
+ul,ol{padding-left:20px} li{margin:6px 0}
+code{font-family:'JetBrains Mono',Consolas,monospace;font-size:13px;background:var(--ember-soft);padding:1px 6px;border-radius:5px}
+.note{font-size:14px;color:var(--mut);border-left:3px solid var(--ember);padding:8px 14px;background:var(--ember-soft);border-radius:0 8px 8px 0}
+.back{font-size:13px}
+.video{margin:8px 0 0;border:1px solid var(--line);border-radius:12px;overflow:hidden;background:#0f0c0b}
+.video video{display:block;width:100%;height:auto;aspect-ratio:16/9}
+.step{margin:34px 0 0}
+.step h3{font-size:17px;margin:0 0 6px;letter-spacing:-.01em}
+.step h3 .n{display:inline-block;min-width:28px;height:28px;line-height:28px;text-align:center;border-radius:999px;background:var(--ember);color:var(--bg);font-size:14px;font-weight:800;margin-right:8px}
+.step p{margin:0 0 10px}
+figure{margin:10px 0 0;border:1px solid var(--line);border-radius:10px;overflow:hidden;background:#0f0c0b}
+figure img{display:block;width:100%;height:auto}
+figcaption{font-size:13px;color:var(--mut);padding:8px 12px;border-top:1px solid var(--line)}
+.toc{display:flex;flex-wrap:wrap;gap:6px 14px;font-size:14px;margin:0;padding:0;list-style:none}
+</style>
+</head>
+<body>
+<div class="wrap">
+<p class="back"><a href="./" aria-label="Den 처음으로"><img src="assets/logo/den-full-light.png" alt="Den" width="78" height="28" style="display:block;height:28px;width:auto"></a></p>
+<h1>Claude에서 Den 연결하기</h1>
+<p class="sub">Claude 플러그인 디렉터리에 등록된 「Den : AEC Curator」 커넥터로 연결하는 절차입니다. 커넥터 주소를 직접 입력하지 않고, Den 계정으로 로그인해 허용하면 연결됩니다.</p>
+
+<div class="video">
+<video controls preload="metadata" playsinline poster="assets/guide/claude/guide_claude_poster.jpg">
+<source src="assets/guide/claude/guide_claude.mp4" type="video/mp4">
+</video>
+</div>
+
+<h2>준비</h2>
+<ul>
+<li>Den 계정: <a href="https://mcp.den.archi/signup">mcp.den.archi</a>에서 가입하고, 받은 확인 메일의 링크를 열어 계정을 활성화합니다.</li>
+<li>Claude 계정: Claude 웹 또는 데스크톱 앱에서 진행합니다.</li>
+</ul>
+
+<h2>연결 절차</h2>
+<ul class="toc">
+<li><a href="#s1">1 플러그인 열기</a></li><li><a href="#s2">2 Den 찾기</a></li><li><a href="#s3">3 연결 시작</a></li><li><a href="#s4">4 로그인과 허용</a></li><li><a href="#s5">5 연결 확인</a></li><li><a href="#s6">6 채팅에서 요청</a></li><li><a href="#s7">7 답변 확인</a></li>
+</ul>
+
+<section class="step" id="s1">
+<h3><span class="n">1</span>플러그인 메뉴 열기</h3>
+<p>Claude 왼쪽 메뉴에서 「플러그인」을 엽니다.</p>
+<figure><img src="assets/guide/claude/01.png" width="1167" height="638" loading="lazy" alt="Claude 왼쪽 메뉴에서 플러그인을 연 화면"><figcaption>왼쪽 메뉴의 「플러그인」</figcaption></figure>
+</section>
+
+<section class="step" id="s2">
+<h3><span class="n">2</span>Den 찾기</h3>
+<p>검색창에 「Den : AEC Curator」를 입력하고 검색 결과를 선택합니다. 제작자가 Den인지 확인합니다.</p>
+<figure><img src="assets/guide/claude/02.png" width="1161" height="646" loading="lazy" alt="플러그인 검색창에 Den : AEC Curator를 입력해 검색 결과가 나온 화면"><figcaption>검색 결과의 「Den : AEC Curator」(커넥터, 제작: Den)</figcaption></figure>
+</section>
+
+<section class="step" id="s3">
+<h3><span class="n">3</span>연결 시작</h3>
+<p>상세 화면의 커넥터 항목에서 「연결」을 누릅니다. 커넥터 주소는 <code>https://mcp.den.archi/mcp</code>이며, 로그인이 필요한 커넥터로 표시됩니다.</p>
+<figure><img src="assets/guide/claude/03.png" width="1176" height="642" loading="lazy" alt="Den : AEC Curator 상세 화면과 커넥터 항목의 연결 단추"><figcaption>커넥터 항목 오른쪽의 「연결」</figcaption></figure>
+</section>
+
+<section class="step" id="s4">
+<h3><span class="n">4</span>Den 로그인과 허용</h3>
+<p>Den 로그인 화면이 열리면 가입한 계정으로 로그인합니다. 「Claude 연결 허용」 화면에서 돌아갈 서비스가 <code>claude.ai</code>인지 확인하고 「허용하고 연결」을 누릅니다.</p>
+<p class="note">허용 범위는 AEC 기준 · 법령 검색과 근거 조회(읽기 전용)입니다. 계정 정보, 비밀번호, 다른 사용자의 자료는 허용 범위에 들지 않습니다. 돌아갈 서비스가 지금 연결하려는 앱과 다르면 허용하지 않습니다.</p>
+<figure><img src="assets/guide/claude/04.png" width="1162" height="685" loading="lazy" alt="Den의 Claude 연결 허용 화면(계정 이메일은 가림)"><figcaption>Den의 「Claude 연결 허용」 화면(계정 이메일은 가림 처리)</figcaption></figure>
+</section>
+
+<section class="step" id="s5">
+<h3><span class="n">5</span>연결 확인</h3>
+<p>Claude로 돌아와 상세 화면에 「연결됨」이 표시되면 연결이 끝난 상태입니다. 읽기 전용 도구 12개와 의견 전달 도구 1개가 표시됩니다.</p>
+<figure><img src="assets/guide/claude/05.png" width="1176" height="681" loading="lazy" alt="Den : AEC Curator 상세 화면에 연결됨이 표시된 화면"><figcaption>「연결됨」 표시와 도구 목록</figcaption></figure>
+</section>
+
+<section class="step" id="s6">
+<h3><span class="n">6</span>채팅에서 요청</h3>
+<p>채팅에서 「Den을 활용해 공동주택 철근 최소 피복 두께를 알려 줘」처럼 요청합니다. Claude가 Den을 호출하는 동안 「Den 사용 중」이 표시됩니다.</p>
+<figure><img src="assets/guide/claude/06.png" width="1178" height="684" loading="lazy" alt="채팅에서 Den을 활용한 질문을 보내고 Den 사용 중이 표시된 화면"><figcaption>질문과 「Den 사용 중」 표시</figcaption></figure>
+</section>
+
+<section class="step" id="s7">
+<h3><span class="n">7</span>답변 확인</h3>
+<p>답변에 기준 코드와 조항 번호(예: KDS 14 20 50 4.3.1)가 함께 표시됩니다. 수치를 설계나 시공에 적용하기 전에 기준 원문을 확인합니다.</p>
+<figure><img src="assets/guide/claude/07.png" width="1167" height="548" loading="lazy" alt="Den 근거로 작성된 최소 피복두께 표와 출처 조항"><figcaption>출처 조항이 함께 표시된 답변</figcaption></figure>
+</section>
+
+<h2>연결 해제</h2>
+<p>Den 콘솔의 「키 · 연결된 앱」 화면에서 언제든 연결을 해제할 수 있습니다.</p>
+
+<h2>문제 해결</h2>
+<ul>
+<li>로그인 뒤 메일 확인 안내가 표시되면 가입 때 받은 확인 메일의 링크를 열어 계정을 활성화한 뒤 다시 연결합니다.</li>
+<li>Claude가 Den을 호출하지 않으면 질문에 「Den으로」 또는 「Den을 활용해」를 포함해 요청합니다.</li>
+<li>Claude Desktop 설치 파일, Claude Code, ChatGPT 등 다른 연결 방법은 <a href="beta.html">클라이언트별 연결 안내</a>에 있습니다.</li>
+<li>문의: <a href="support.html">지원 페이지</a> · support@den.archi</li>
+</ul>
+</div>
+</body>
+</html>
