@@ -132,8 +132,8 @@ header .wrap{max-width:none;display:flex;justify-content:space-between;align-ite
   transition:color .2s,border-color .2s}
 #langbtn:hover{color:var(--ember);border-color:var(--ember)}
 .header-actions{display:flex;align-items:center;gap:.625rem}
-.top-cta{min-height:2.5rem;padding:0 1.125rem;display:inline-flex;align-items:center;border:1px solid var(--line);border-radius:999px;color:var(--ink);text-decoration:none;font-size:var(--t-xs);font-weight:800}
-.top-cta:hover{border-color:var(--ember);color:var(--ember)}
+.top-cta{min-height:2.5rem;padding:0 1.125rem;display:inline-flex;align-items:center;border:1px solid transparent;border-radius:999px;background:var(--ember);color:var(--ember-ink);text-decoration:none;font-size:var(--t-xs);font-weight:800}
+.top-cta:hover{filter:brightness(1.08)}
 
 /* ---------- 표제와 버튼 ---------- */
 h1{font-size:3.75rem;line-height:1.14;margin:0 0 1.25rem;font-weight:900;letter-spacing:-.04em;text-wrap:balance;max-width:14.5em}
@@ -170,7 +170,7 @@ h1.on .ch{opacity:1;transform:none}
 .j-eyebrow{position:absolute;z-index:25;top:max(5.25rem,calc(env(safe-area-inset-top,0px) + 4.875rem));left:max(1rem,env(safe-area-inset-left,0px));margin:0;color:rgba(237,227,211,.66);font:500 .6875rem/1.4 'JetBrains Mono',monospace;letter-spacing:.16em;text-transform:uppercase}
 .j-count{position:absolute;z-index:25;top:max(5.25rem,calc(env(safe-area-inset-top,0px) + 4.875rem));right:max(1rem,env(safe-area-inset-right,0px));margin:0;color:rgba(237,227,211,.46);font:500 .6875rem/1.4 'JetBrains Mono',monospace;letter-spacing:.12em;font-variant-numeric:tabular-nums;will-change:transform,opacity}
 .j-cap{position:absolute;z-index:24;left:max(1rem,6vw);top:43%;width:min(30vw,26.25rem);opacity:0;transform:translateY(calc(-50% + 1.125rem));pointer-events:none;will-change:transform,opacity;text-shadow:0 2px 18px rgba(0,0,0,.62)}
-.j-cap .chapter,.j-cap h1,.j-cap h2,.j-cap>p:not(.chapter),.j-cap .cap-cta{will-change:transform,opacity}
+.j-cap .chapter,.j-cap h1,.j-cap h2,.j-cap>p:not(.chapter),.j-cap .cap-cta,.hero-actions{will-change:transform,opacity}
 .j-cap[aria-hidden="false"]{pointer-events:auto}
 .j-cap[aria-hidden="true"]{display:none}
 .j-cap .chapter{margin:0 0 .875rem;color:var(--ember);font:500 .6875rem/1.4 'JetBrains Mono',monospace;letter-spacing:.14em;text-transform:uppercase}
@@ -350,6 +350,40 @@ html.j-paging,html.j-pin{scroll-snap-type:none}
 
 /* sticky 를 깨뜨리지 않고 장면의 전환 대기 위치만 자른다. */
 .j-stage{overflow:hidden}
+
+/* ══ CEO 12-15 22시: 첫 화면에서 바로 접목 · 모바일 스크롤 걸림 해소 ══════════════
+   ① 첫 화면(0번 장면)에 가입 단추와 소개 링크. 머리 단추도 #graft 가 아니라 가입으로 바로 간다.
+   ② 좁은 화면은 장면 사이 강제 멈춤(scroll-snap-stop:always)과 손을 뗀 뒤 장면 처음으로 되돌리는
+      스크립트 정렬을 쓰지 않는다 — 짧게 미는 스크롤이 180px 쯤에서 멈췄다가 0 으로 되돌아갔다(실측).
+      PC 휠 장면 넘김(07-27 대표 요구 「딱딱 맞게」)은 그대로 둔다.
+   ③ 좁은 화면은 장면 한 칸을 화면 높이의 50% 로 줄인다(여정 = 9칸 × 50vh + 고정 무대 100vh = 550vh, PC 는 9 × 70 + 100 = 730vh).
+      주소창이 들고 나며 생기는 높이 변화(resize)에도 손 스크롤 기기는 장면 처음으로 끌어오지 않는다.
+   ④ 좁은 화면은 첫 화면을 지나면 아래에 접목 단추를 고정하고, 접목 절이 보이면 거둔다. 단추가 떠 있는 동안 장면 선택 점은 그 위로 올린다.
+   ⑤ 좁은 화면은 접목 절의 흐림(backdrop-filter · filter blur)과 등장 흐림을 끈다. */
+.hero-actions{margin-top:1.5rem;display:flex;flex-wrap:wrap;align-items:center;gap:.75rem 1.25rem;pointer-events:auto}
+.hero-actions .hero-cta{margin-top:0}
+.hero-more{color:rgba(237,227,211,.86);font-size:.8125rem;font-weight:600;text-decoration:underline;text-underline-offset:.25em;pointer-events:auto}
+.hero-more:hover{color:var(--ember)}
+.dock-cta{display:none}
+@media(max-width:899px){
+  html{scroll-snap-type:none}
+  .j-snaps{display:none}
+  .journey{height:550vh}
+  .hero-actions{margin-top:1rem}
+  .hero-actions .hero-cta{min-height:3rem;font-size:.875rem;padding:0 1.25rem}
+  .dock-cta{display:flex;position:fixed;z-index:60;left:max(1rem,env(safe-area-inset-left,0px));right:max(1rem,env(safe-area-inset-right,0px));
+    bottom:max(1rem,calc(env(safe-area-inset-bottom,0px) + .75rem));min-height:3.25rem;justify-content:center;align-items:center;border-radius:999px;
+    background:var(--ember);color:var(--ember-ink);text-decoration:none;font-size:.9375rem;font-weight:800;box-shadow:0 .75rem 2rem rgba(12,7,3,.45);
+    transform:translateY(calc(100% + 2rem));opacity:0;transition:transform .28s ease,opacity .28s ease;pointer-events:none}
+  html.dock-on .dock-cta{transform:none;opacity:1;pointer-events:auto}
+  html.dock-on .j-rail{bottom:calc(max(1rem,calc(env(safe-area-inset-bottom,0px) + .75rem)) + 3.25rem + .5rem)}
+  .graft-block{backdrop-filter:none;-webkit-backdrop-filter:none;background:rgba(24,19,16,.94)}
+  #graft::before{filter:none}
+  .reveal{filter:none}
+}
+html.reduced .dock-cta{display:none}
+html.reduced .hero-actions{opacity:1!important;transform:none!important}
+@media(max-width:899px) and (max-height:480px) and (orientation:landscape){.j-cap[data-era="0"] .scroll-cue{display:none}}
 </style>
 
 <header>
@@ -359,10 +393,11 @@ html.j-paging,html.j-pin{scroll-snap-type:none}
     </a>
     <div class="header-actions">
       <button id="langbtn" type="button">EN</button>
-      <a class="top-cta" href="#graft" data-i18n="top_cta">접목하기</a>
+      <a class="top-cta" href="https://mcp.den.archi/signup?via=landing" data-i18n="top_cta">접목하기</a>
     </div>
   </div>
 </header>
+<a class="dock-cta" href="https://mcp.den.archi/signup?via=landing" data-i18n="wl_cta" aria-hidden="true" tabindex="-1">Den 큐레이팅 시스템 접목하기</a>
 
 <div class="journey" id="journey" data-chapter="0" data-visual="0.00" aria-label="인류가 공간을 이해해 온 여정">
   <div class="j-snaps" aria-hidden="true"><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i></div>
@@ -373,6 +408,7 @@ html.j-paging,html.j-pin{scroll-snap-type:none}
     <article class="j-cap" data-era="0" aria-hidden="false">
       <h1 data-i18n-h1="1">AEC 전문 지식<br><em>큐레이팅</em> 시스템</h1>
       <p class="lede" data-i18n="lede"><b>AI 에이전트에 AEC 규범과 실무 지식을 출처와 함께 제공합니다.</b><br>조항과 수치마다 출처를 붙이고, 보유하지 않은 내용은 미보유로 표시합니다.<br>Claude와 ChatGPT에는 커넥터 주소 하나로 연결할 수 있습니다.</p>
+      <div class="hero-actions"><a class="cap-cta hero-cta" href="https://mcp.den.archi/signup?via=landing" data-i18n="wl_cta">Den 큐레이팅 시스템 접목하기</a><a class="hero-more" href="about.html" data-i18n="gf_more">응답 예시와 연결 방법</a></div>
       <span class="scroll-cue" aria-hidden="true"></span>
     </article>
 
@@ -617,7 +653,8 @@ html.j-paging,html.j-pin{scroll-snap-type:none}
   var sparkCanvas = stage.querySelector('.j-sparks');
   var sparkCtx = sparkCanvas.getContext('2d');
   var motionMedia = matchMedia('(prefers-reduced-motion: reduce)');
-  var CHAPTER_VH = 70;
+  var CHAPTER_VH = 70;  // 좁은 화면은 chapterVh() 가 50 을 준다(CSS .journey 550vh = 9×50+100 과 짝)
+  var chapterVh = function(){ return innerWidth < 900 ? 50 : CHAPTER_VH; };
   var currentX = 0, targetChapter = 0, transitionDirection = 1, transitionPhase = 0;
   var transitionRAF = 0, transitionMs = 0, leavingChapter = 0, leavingScale = 1, span = null;
   var scrollRAF = 0, scrollAnimRAF = 0, scrollAnimating = false, suppressScrollUntil = 0;
@@ -655,7 +692,7 @@ html.j-paging,html.j-pin{scroll-snap-type:none}
       var reducedCap=document.querySelector('.j-cap[data-era="'+Math.max(1,Math.round(x))+'"]');
       return reducedCap ? pageTop(reducedCap) : pageTop(journey);
     }
-    return pageTop(journey)+x*CHAPTER_VH*innerHeight/100;
+    return pageTop(journey)+x*chapterVh()*innerHeight/100;
   }
   function rMax(){
     var w=layers[0].offsetWidth,h=layers[0].offsetHeight,fx=w*.5,fy=h*.62;
@@ -699,7 +736,7 @@ html.j-paging,html.j-pin{scroll-snap-type:none}
     var moving=transitionRAF!==0,mobile=innerWidth<900;
     caps.forEach(function(cap){
       var era=Number(cap.dataset.era),entering=era===targetChapter;
-      var details=Array.prototype.slice.call(cap.querySelectorAll(':scope > .chapter,:scope > h1,:scope > h2,:scope > p:not(.chapter),:scope > .cap-cta'));
+      var details=Array.prototype.slice.call(cap.querySelectorAll(':scope > .chapter,:scope > h1,:scope > h2,:scope > p:not(.chapter),:scope > .cap-cta,:scope > .hero-actions'));
       var opacity,offset=0;
       if(!moving){opacity=capOpacity(era,currentX);offset=(1-opacity)*18*(entering?transitionDirection:-transitionDirection);details.forEach(function(d){d.style.opacity='1';d.style.transform='none';});}
       else if(entering&&era!==leavingChapter){
@@ -994,19 +1031,27 @@ html.j-paging,html.j-pin{scroll-snap-type:none}
   function updateFromScroll(){
     scrollRAF=0;updateWords();if(reduced||scrollAnimating||performance.now()<suppressScrollUntil)return;if(manualPinned)clearManualPin();
     var local=scrollY-pageTop(journey),last=journeyPos(9)-pageTop(journey);
-    if(local>=-2&&local<=last+2){var nearest=clamp(Math.round(local/(CHAPTER_VH*innerHeight/100)),0,9);if(nearest!==targetChapter)setTarget(nearest);}
+    if(local>=-2&&local<=last+2){var nearest=clamp(Math.round(local/(chapterVh()*innerHeight/100)),0,9);if(nearest!==targetChapter)setTarget(nearest);}
     else if(local>last+2&&targetChapter!==9)setTarget(9,true);else if(local<-2&&targetChapter!==0)setTarget(0,true);
-    if(local>=-2&&local<=last+2){clearTimeout(settleTimer);settleTimer=setTimeout(function(){if(scrollAnimating||performance.now()<suppressScrollUntil)return;buildPages();var index=nearestPageIndex();if(Math.abs(scrollY-pages[index].pos)>2)animateScrollTo(pages[index].pos,pages[index].chapter);},140);}
+    if(pagingEnabled()&&local>=-2&&local<=last+2){clearTimeout(settleTimer);settleTimer=setTimeout(function(){if(scrollAnimating||performance.now()<suppressScrollUntil)return;buildPages();var index=nearestPageIndex();if(Math.abs(scrollY-pages[index].pos)>2)animateScrollTo(pages[index].pos,pages[index].chapter);},140);}
   }
   function queueScroll(){
     var y=scrollY;
     if(!scrollRAF)scrollRAF=requestAnimationFrame(updateFromScroll);
   }
   addEventListener('scroll',queueScroll,{passive:true});
+  (function dock(){
+    var bar=document.querySelector('.dock-cta'),graftEl=document.getElementById('graft'),on=false,raf=0;
+    if(!bar||reduced)return;
+    function check(){raf=0;var g=graftEl.getBoundingClientRect().top<innerHeight*.85,next=innerWidth<900&&scrollY>innerHeight*.6&&!g;
+      if(next!==on){on=next;document.documentElement.classList.toggle('dock-on',on);bar.setAttribute('aria-hidden',on?'false':'true');bar.tabIndex=on?0:-1;}}
+    addEventListener('scroll',function(){if(!raf)raf=requestAnimationFrame(check);},{passive:true});
+    addEventListener('resize',function(){if(!raf)raf=requestAnimationFrame(check);},{passive:true});check();
+  })();
   addEventListener('resize',function(){
     var inJourney=stageVisible||(scrollY>=pageTop(journey)-2&&scrollY<=journeyPos(9)+2);
     if(scrollAnimRAF)cancelAnimationFrame(scrollAnimRAF);scrollAnimRAF=0;scrollAnimating=false;document.documentElement.classList.toggle('j-paging',pagingEnabled());if(!reduced)setupParticles();buildPages();
-    if(inJourney&&!reduced){suppressScrollUntil=performance.now()+120;scrollTo(0,journeyPos(manualPinned?currentX:targetChapter));}
+    if(inJourney&&!reduced&&pagingEnabled()){suppressScrollUntil=performance.now()+120;scrollTo(0,journeyPos(manualPinned?currentX:targetChapter));}
     render(currentX);if(!transitionRAF)startDwell();
   },{passive:true});
   motionMedia.addEventListener&&motionMedia.addEventListener('change',motionChanged);
