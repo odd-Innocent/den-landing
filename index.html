@@ -216,6 +216,11 @@ h1.on .ch{opacity:1;transform:none}
    좌우되지 않음 — 마케팅 페이지 우선」이고 끄는 길은 주소의 motion=off 다(html.reduced). 기기 설정에서 끄게 만들었더니
    그 설정을 켠 기기에서는 불티와 지식 조각이 하나도 보이지 않았다. */
 .j-slow .j-sparks{display:none}
+/* 터치 기기(휠 장면 넘김이 없는 기기)는 그림 층을 가볍게 다룬다. 원형 번짐 · 밝기 · 고리 대신 겹쳐 바꾸기로 넘기고,
+   보이는 두 장만 그리기 준비(will-change)를 한다. 휴대폰에서 9장을 모두 준비 상태로 두면 그래픽 메모리가 모자라 화면 일부가 깜빡일 수 있다. */
+html.j-lite .j-layer{will-change:auto;clip-path:none;visibility:hidden}
+html.j-lite .j-layer.j-on{visibility:visible;will-change:opacity,transform}
+html.j-lite .j-ring{display:none}
 
 /* 주소의 motion=off 만 고정 무대를 보통 문서로 바꾼다. 기기 설정은 장식만 줄인다. */
 html.reduced{scroll-snap-type:none}
@@ -680,6 +685,9 @@ html.reduced .hero-actions{opacity:1!important;transform:none!important}
   var clamp = function(n,a,b){ return Math.max(a,Math.min(b,n)); };
   var easeOutCubic = function(t){ return 1-Math.pow(1-t,3); };
   var pagingEnabled = function(){ return !reduced && matchMedia('(pointer:fine)').matches; };
+  // 터치 기기는 가벼운 전환(겹쳐 바꾸기 · 머무름 확대 없음 · 전환 도중 다시 시작하지 않음)을 쓴다.
+  var liteOn = false, pendingChapter = null, particleW = -1, particleH = -1;
+  function syncModes(){ document.documentElement.classList.toggle('j-paging',pagingEnabled()); liteOn=!reduced&&!matchMedia('(pointer:fine)').matches; document.documentElement.classList.toggle('j-lite',liteOn); }
   var decorationsOff = function(){ return reduced; }; // 기기의 움직임 줄이기 설정(motionMedia)으로는 끄지 않는다 — 위의 원칙
   var expensiveEffectsOff = function(){ return decorationsOff() || slowDevice; };
   var HAND_TARGET={u:.6077,v:.4536};
@@ -722,8 +730,18 @@ html.reduced .hero-actions{opacity:1!important;transform:none!important}
     var k=isInteger?nearestInteger:Math.floor(currentX),next=k+1,t=isInteger?0:currentX-k;
     if(span&&currentX>span.lo&&currentX<span.hi){k=span.lo;next=span.hi;t=(currentX-k)/(next-k);}
     var maxR=rMax(),revealR=t*maxR*1.05;
-    layers.forEach(function(layer){
-      var era=Number(layer.dataset.era),opacity=0,clip='circle(0px at 50% 62%)',scale=1;
+    if(liteOn)layers.forEach(function(layer){
+      var era=Number(layer.dataset.era),opacity=0,on=false,scale=1;
+      if(era===k&&k>=1){opacity=1;on=true;}
+      else if(era===next&&t>0){opacity=t;on=true;scale=1.04-.04*t;}
+      var o=opacity.toFixed(3),tf=on?'translate(0px,0px) scale('+scale.toFixed(4)+')':'';
+      if(layer._lite!==true){layer.style.clipPath='';layer.style.filter='';layer._lite=true;}
+      if(layer._on!==on){layer.classList.toggle('j-on',on);layer._on=on;}
+      if(layer._o!==o){layer.style.opacity=o;layer._o=o;}
+      if(layer._tf!==tf){layer.style.transform=tf;layer._tf=tf;}
+    });
+    else layers.forEach(function(layer){
+      var era=Number(layer.dataset.era),opacity=0,clip='circle(0px at 50% 62%)',scale=1;layer._lite=false;layer._on=undefined;layer._o=undefined;layer._tf=undefined;
       if(era===k&&k>=1){opacity=t>.952?(1-t)/.048:1;clip='none';}
       else if(era===next&&t>0){opacity=1;clip='circle('+revealR.toFixed(2)+'px at 50% 62%)';}
       if(!t&&era===k)scale=dwellScale;
@@ -733,22 +751,23 @@ html.reduced .hero-actions{opacity:1!important;transform:none!important}
       layer.style.filter='brightness('+((t>0&&era===k?1-.25*t:1).toFixed(4))+')';
       layer.style.transform='translate('+parallaxX.toFixed(2)+'px,'+parallaxY.toFixed(2)+'px) scale('+scale.toFixed(4)+')';
     });
-    var moving=transitionRAF!==0,mobile=innerWidth<900;
+    var moving=transitionRAF!==0,mobile=innerWidth<900,capIn=liteOn?160:300,capDur=liteOn?300:460,capStep=liteOn?40:70;
     caps.forEach(function(cap){
       var era=Number(cap.dataset.era),entering=era===targetChapter;
       var details=Array.prototype.slice.call(cap.querySelectorAll(':scope > .chapter,:scope > h1,:scope > h2,:scope > p:not(.chapter),:scope > .cap-cta,:scope > .hero-actions'));
       var opacity,offset=0;
       if(!moving){opacity=capOpacity(era,currentX);offset=(1-opacity)*18*(entering?transitionDirection:-transitionDirection);details.forEach(function(d){d.style.opacity='1';d.style.transform='none';});}
       else if(entering&&era!==leavingChapter){
-        opacity=transitionMs>=300?1:0;
-        details.forEach(function(d,index){var u=clamp((transitionMs-300-index*70)/460,0,1);d.style.opacity=String(clamp(u*2.2,0,1));d.style.transform='translateY('+((1-(1-Math.pow(1-u,4)))*36*transitionDirection).toFixed(2)+'px)';});
+        opacity=transitionMs>=capIn?1:0;
+        details.forEach(function(d,index){var u=clamp((transitionMs-capIn-index*capStep)/capDur,0,1);d.style.opacity=String(clamp(u*2.2,0,1));d.style.transform='translateY('+((1-(1-Math.pow(1-u,4)))*36*transitionDirection).toFixed(2)+'px)';});
       }else if(era===leavingChapter&&!entering){var u=clamp(transitionMs/180,0,1);opacity=1-u;offset=-u*u*24*transitionDirection;}
       else{opacity=entering?1:0;details.forEach(function(d){d.style.opacity='1';d.style.transform='none';});}
       cap.style.opacity=String(opacity);cap.style.transform=mobile?'translateY('+offset.toFixed(2)+'px)':'translateY(calc(-50% + '+offset.toFixed(2)+'px))';
       var exposed=era===targetChapter||(moving&&era===leavingChapter);
       cap.setAttribute('aria-hidden',exposed?'false':'true');
     });
-    if(t>0){
+    if(liteOn){}
+    else if(t>0){
       var ringScale=revealR*(1.08-.08*t)/(Math.max(innerWidth,innerHeight)*1.05*.986);
       ring.style.opacity=String(Math.sin(Math.PI*t)*.82);ring.style.transform='translate(-50%,-50%) scale('+ringScale.toFixed(5)+')';
     }else{ring.style.opacity='0';ring.style.transform='translate(-50%,-50%) scale(0)';}
@@ -766,7 +785,7 @@ html.reduced .hero-actions{opacity:1!important;transform:none!important}
   function stopDwell(){if(dwellRAF)cancelAnimationFrame(dwellRAF);dwellRAF=0;}
   function startDwell(){
     stopDwell();
-    if(expensiveEffectsOff()||!stageVisible||transitionRAF||targetChapter<1||Math.abs(currentX-targetChapter)>.00001)return;
+    if(liteOn||expensiveEffectsOff()||!stageVisible||transitionRAF||targetChapter<1||Math.abs(currentX-targetChapter)>.00001)return;
     dwellStartedAt=performance.now();dwellScale=1;
     var frame=function(now){
       if(expensiveEffectsOff()||!stageVisible||transitionRAF||Math.abs(currentX-targetChapter)>.00001){dwellRAF=0;return;}
@@ -778,19 +797,22 @@ html.reduced .hero-actions{opacity:1!important;transform:none!important}
     var start=currentX,distance=Math.abs(target-start);transitionDirection=target>=start?1:-1;leavingChapter=Math.round(start);leavingScale=dwellScale;stopDwell();
     if(distance<.00001){transitionPhase=0;transitionMs=0;render(target);startDwell();return;}
     span=distance>1.001?(target>start?{lo:Math.ceil(start),hi:target}:{lo:target,hi:Math.floor(start)}):null;
-    var duration=span?1100:transitionDuration(distance),started=performance.now();transitionMs=0;burstSparks();
+    var duration=liteOn?(span?800:Math.max(300,Math.min(650,650*distance))):(span?1100:transitionDuration(distance)),started=performance.now();transitionMs=0;burstSparks();
     var frame=function(now){
       var time=clamp((now-started)/duration,0,1);transitionPhase=time;transitionMs=now-started;
       render(start+(target-start)*Math.pow(easeOutCubic(time),1.6));
       if(time<1)transitionRAF=requestAnimationFrame(frame);
-      else{transitionRAF=0;transitionPhase=0;transitionMs=0;span=null;dwellScale=1;render(target);warmNeighbors();startDwell();}
+      else{transitionRAF=0;transitionPhase=0;transitionMs=0;span=null;dwellScale=1;render(target);
+        // 전환 도중 스크롤이 다른 장면에 닿았으면(터치 기기) 이제 그 장면으로 한 번 넘어간다.
+        if(pendingChapter!==null){var queued=pendingChapter;pendingChapter=null;if(queued!==targetChapter){setTarget(queued);return;}}
+        warmNeighbors();startDwell();}
     };transitionRAF=requestAnimationFrame(frame);
   }
   function setTarget(chapter,immediate){
     var next=clamp(Math.round(chapter),0,9);
     if(!immediate&&next===targetChapter&&Math.abs(currentX-next)<.00001)return;
     targetChapter=next;updateTargetUI(immediate);
-    if(immediate){if(transitionRAF)cancelAnimationFrame(transitionRAF);transitionRAF=0;transitionPhase=0;transitionMs=0;span=null;dwellScale=1;render(chapter);startDwell();}
+    if(immediate){pendingChapter=null;if(transitionRAF)cancelAnimationFrame(transitionRAF);transitionRAF=0;transitionPhase=0;transitionMs=0;span=null;dwellScale=1;render(chapter);startDwell();}
     else animateVisualTo(next);
   }
   function buildPages(){
@@ -867,7 +889,7 @@ html.reduced .hero-actions{opacity:1!important;transform:none!important}
   stage.addEventListener('pointerleave',function(){parallaxX=0;parallaxY=0;render(currentX);});
 
   function setupParticles(){
-    var dpr=Math.min(devicePixelRatio||1,2),w=stage.clientWidth,h=stage.clientHeight;
+    var dpr=Math.min(devicePixelRatio||1,2),w=stage.clientWidth,h=stage.clientHeight;particleW=w;particleH=h;
     sparkCanvas.width=Math.round(w*dpr);sparkCanvas.height=Math.round(h*dpr);sparkCanvas.style.width=w+'px';sparkCanvas.style.height=h+'px';sparkCtx.setTransform(dpr,0,0,dpr,0,0);
     var count=innerWidth<700?64:150;
     // 오르는 높이의 천장: 그림이 놓인 상자의 위 끝을 넘지 않는다(좁은 세로 화면에서는 그림이 가운데 띠다)
@@ -1031,7 +1053,9 @@ html.reduced .hero-actions{opacity:1!important;transform:none!important}
   function updateFromScroll(){
     scrollRAF=0;updateWords();if(reduced||scrollAnimating||performance.now()<suppressScrollUntil)return;if(manualPinned)clearManualPin();
     var local=scrollY-pageTop(journey),last=journeyPos(9)-pageTop(journey);
-    if(local>=-2&&local<=last+2){var nearest=clamp(Math.round(local/(chapterVh()*innerHeight/100)),0,9);if(nearest!==targetChapter)setTarget(nearest);}
+    if(local>=-2&&local<=last+2){var nearest=clamp(Math.round(local/(chapterVh()*innerHeight/100)),0,9);
+      // 터치 기기에서 전환이 진행 중이면 다시 시작하지 않고, 끝난 뒤 넘어갈 장면만 적어 둔다(빠른 튕김의 장면 끊김 방지).
+      if(liteOn&&transitionRAF)pendingChapter=nearest;else if(nearest!==targetChapter)setTarget(nearest);}
     else if(local>last+2&&targetChapter!==9)setTarget(9,true);else if(local<-2&&targetChapter!==0)setTarget(0,true);
     if(pagingEnabled()&&local>=-2&&local<=last+2){clearTimeout(settleTimer);settleTimer=setTimeout(function(){if(scrollAnimating||performance.now()<suppressScrollUntil)return;buildPages();var index=nearestPageIndex();if(Math.abs(scrollY-pages[index].pos)>2)animateScrollTo(pages[index].pos,pages[index].chapter);},140);}
   }
@@ -1050,9 +1074,12 @@ html.reduced .hero-actions{opacity:1!important;transform:none!important}
   })();
   addEventListener('resize',function(){
     var inJourney=stageVisible||(scrollY>=pageTop(journey)-2&&scrollY<=journeyPos(9)+2);
-    if(scrollAnimRAF)cancelAnimationFrame(scrollAnimRAF);scrollAnimRAF=0;scrollAnimating=false;document.documentElement.classList.toggle('j-paging',pagingEnabled());if(!reduced)setupParticles();buildPages();
+    if(scrollAnimRAF)cancelAnimationFrame(scrollAnimRAF);scrollAnimRAF=0;scrollAnimating=false;syncModes();
+    // 휴대폰 주소창이 접히고 펴질 때는 높이만 조금 바뀐다. 그때 불티 판을 다시 만들면 불티가 지워졌다 다시 뿌려져 깜빡이므로,
+    // 폭이 바뀌었거나 높이가 20% 넘게 바뀐 경우(회전 · 화면 분할)에만 다시 만든다.
+    if(!reduced&&(stage.clientWidth!==particleW||Math.abs(stage.clientHeight-particleH)>particleH*.2))setupParticles();buildPages();
     if(inJourney&&!reduced&&pagingEnabled()){suppressScrollUntil=performance.now()+120;scrollTo(0,journeyPos(manualPinned?currentX:targetChapter));}
-    render(currentX);if(!transitionRAF)startDwell();
+    render(currentX);if(!transitionRAF&&!dwellRAF)startDwell();
   },{passive:true});
   motionMedia.addEventListener&&motionMedia.addEventListener('change',motionChanged);
 
@@ -1066,7 +1093,7 @@ html.reduced .hero-actions{opacity:1!important;transform:none!important}
   })();
 
   journeyRefresh=function(){updateTargetUI(true);if(reduced)caps.forEach(function(cap){cap.setAttribute('aria-hidden','false');});else render(currentX);};
-  document.documentElement.classList.toggle('j-paging',pagingEnabled());buildPages();if(!reduced)setupParticles();updateTargetUI(true);
+  syncModes();buildPages();if(!reduced)setupParticles();updateTargetUI(true);
   if(reduced){journey.dataset.chapter='0';journey.dataset.visual='0.00';caps.forEach(function(cap){cap.setAttribute('aria-hidden','false');});}
   else{render(0);warmNeighbors();addEventListener('load',warmNeighbors,{once:true});motionChanged();}
   updateWords();queueScroll();setTimeout(buildPages,600);
