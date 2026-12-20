@@ -2,15 +2,15 @@
 <html lang="ko">
 <head>
 <meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1"><meta name="color-scheme" content="dark">
-<title>Den 클라이언트별 연결 안내 | AEC 전문 지식 큐레이팅 시스템</title>
-<meta name="description" content="AEC 전문 지식 큐레이팅 시스템 Den의 클라이언트별 연결 절차입니다. 웹 커넥터는 OAuth로 연결하고, 커넥터 인증을 지원하지 않는 클라이언트는 콘솔의 「키 · 연결된 앱」 화면에서 발급한 키로 연결합니다.">
+<title>AI 클라이언트별 Den 연결 안내 | AEC 전문 지식 큐레이팅 시스템</title>
+<meta name="description" content="AEC 전문 지식 큐레이팅 시스템 Den을 ChatGPT, Codex, Gemini CLI, Cursor, VS Code 등 AI 클라이언트에 연결하는 절차입니다. 클라이언트마다 로그인 연결 또는 키 연결 방법과 단계별 설정을 안내합니다.">
 <link rel="canonical" href="https://den.archi/beta.html">
 <link rel="icon" type="image/png" sizes="32x32" href="assets/logo/favicon-32-light.png" media="(prefers-color-scheme: light)">
 <link rel="icon" type="image/png" sizes="32x32" href="assets/logo/favicon-32-dark.png" media="(prefers-color-scheme: dark)">
 <link rel="icon" href="favicon.ico" sizes="48x48">
 <link rel="apple-touch-icon" href="assets/logo/apple-touch-icon.png">
-<meta property="og:title" content="Den 클라이언트별 연결 안내 | AEC 전문 지식 큐레이팅 시스템">
-<meta property="og:description" content="AEC 전문 지식 큐레이팅 시스템 Den의 클라이언트별 연결 절차입니다. 웹 커넥터는 OAuth로 연결하고, 커넥터 인증을 지원하지 않는 클라이언트는 콘솔의 「키 · 연결된 앱」 화면에서 발급한 키로 연결합니다.">
+<meta property="og:title" content="AI 클라이언트별 Den 연결 안내 | AEC 전문 지식 큐레이팅 시스템">
+<meta property="og:description" content="AEC 전문 지식 큐레이팅 시스템 Den을 ChatGPT, Codex, Gemini CLI, Cursor, VS Code 등 AI 클라이언트에 연결하는 절차입니다. 클라이언트마다 로그인 연결 또는 키 연결 방법과 단계별 설정을 안내합니다.">
 <meta property="og:url" content="https://den.archi/beta.html">
 <meta property="og:image" content="https://den.archi/assets/logo/og.png">
 <meta property="og:type" content="website">
@@ -34,97 +34,275 @@ ul,ol{padding-left:20px} li{margin:6px 0}
 .note{font-size:14px;color:var(--mut);border-left:3px solid var(--ember);padding:8px 14px;background:var(--ember-soft);border-radius:0 8px 8px 0}
 .back{font-size:13px}
 .cta{display:inline-block;background:var(--ember);color:var(--bg);text-decoration:none;font-weight:800;border-radius:8px;padding:11px 20px;margin:2px 0 10px}
+
+.wrap{max-width:820px}
+.tabs{display:flex;flex-wrap:wrap;gap:8px;margin:18px 0 6px;position:sticky;top:0;background:var(--bg);padding:10px 0;z-index:2}
+.tabs button{font:inherit;font-size:15px;font-weight:700;color:var(--ink);background:var(--panel);border:1px solid var(--line);border-radius:999px;padding:7px 16px;cursor:pointer}
+.tabs button[aria-selected="true"]{background:var(--ember);color:var(--bg);border-color:var(--ember)}
+.toc{display:flex;flex-wrap:wrap;gap:6px 14px;font-size:14px;margin:6px 0 0;padding:0;list-style:none}
+.client{background:var(--panel);border:1px solid var(--line);border-radius:12px;padding:18px 20px 14px;margin:16px 0;scroll-margin-top:70px}
+.client h3{font-size:18px;margin:0 0 4px;display:flex;flex-wrap:wrap;align-items:center;gap:8px}
+.badge{font-size:12px;font-weight:800;border-radius:999px;padding:2px 10px;border:1px solid var(--ember);color:var(--ember)}
+.badge.key{border-color:var(--mut);color:var(--mut)}
+.badge.none{border-color:var(--line);color:var(--mut)}
+.cond{font-size:14px;color:var(--mut);margin:2px 0 10px}
+.steps{counter-reset:st;list-style:none;padding:0;margin:8px 0 0}
+.steps>li{counter-increment:st;position:relative;padding-left:38px;margin:10px 0}
+.steps>li::before{content:counter(st);position:absolute;left:0;top:1px;min-width:26px;height:26px;line-height:26px;text-align:center;border-radius:999px;background:var(--ember);color:var(--bg);font-size:13px;font-weight:800}
+.cp{position:relative}
+.cp pre{padding-right:64px}
+.cp pre code{background:none;padding:0;border-radius:0;font-size:inherit}
+.cp button{position:absolute;top:6px;right:6px;font:inherit;font-size:12px;font-weight:700;color:var(--ink);background:var(--panel);border:1px solid var(--line);border-radius:6px;padding:3px 9px;cursor:pointer}
+.alt{margin-top:12px;font-size:14px}
+.alt summary{cursor:pointer;color:var(--ember);font-weight:700}
+.ways{display:grid;grid-template-columns:1fr 1fr;gap:12px}
+@media (max-width:640px){.ways{grid-template-columns:1fr}}
 </style>
 </head>
 <body>
 <div class="wrap">
 <p class="back"><a href="./" aria-label="Den 처음으로"><img src="assets/logo/den-full-light.png" alt="Den" width="78" height="28" style="display:block;height:28px;width:auto"></a></p>
-<h1>클라이언트별 연결 안내</h1>
-<p class="sub">AEC 전문 지식 큐레이팅 시스템 Den의 연결 절차입니다.</p>
+<h1>AI 클라이언트별 Den 연결 안내</h1>
+<p class="sub">쓰고 있는 AI에 Den을 연결하는 절차입니다. 클라이언트를 고르고 번호 순서대로 진행합니다.</p>
 
-<h2>연결 전제</h2>
-<ul>
-<li>가입한 계정으로 진행합니다.</li>
-<li>Den은 원격 서버입니다. 웹 커넥터는 주소 등록만으로 연결하고, Claude Desktop은 설치 파일(den.mcpb)로 연결합니다.</li>
-<li>키 방식 클라이언트의 키는 콘솔의 「키 · 연결된 앱」 화면에서 발급합니다.</li>
-</ul>
-
-<h2>웹 커넥터(Claude · ChatGPT, OAuth, 키 불필요)</h2>
-<p class="note">Claude는 플러그인 디렉터리의 「Den : AEC Curator」에서 바로 연결할 수 있습니다. 화면과 영상으로 정리한 절차는 <a href="guide-claude.html">Claude 연결 가이드</a>에 있습니다.</p>
-<div class="card">
+<h2>시작 전에</h2>
 <ol>
-<li>mcp.den.archi에서 가입합니다.</li>
-<li>Claude와 ChatGPT의 커스텀 커넥터에 커넥터 주소를 등록합니다. 인증 방식은 OAuth입니다.
-<pre>https://mcp.den.archi/mcp</pre></li>
-<li>인증 창에서 로그인합니다.</li>
+<li><a href="https://mcp.den.archi/signup?from=landing">mcp.den.archi</a>에서 가입하고, 확인 메일의 링크를 열어 계정을 활성화합니다.</li>
+<li>가입한 계정으로 진행합니다.</li>
+<li>Den 연결 주소는 하나입니다.
+<div class="cp"><pre><code>https://mcp.den.archi/mcp</code></pre><button type="button">복사</button></div></li>
 </ol>
-<ul>
-<li>커넥터 이름은 <code>Den</code>으로 입력합니다.</li>
-<li>ChatGPT의 인증 방식 입력란에서는 OAuth를 선택합니다.</li>
-<li>저장하면 Den 로그인 창이 열리고, 로그인하면 연결이 완료됩니다.</li>
-<li>주소에 키가 포함되지 않습니다.</li>
-</ul>
+<div class="ways">
+<div class="card"><h3>로그인 연결</h3><p>클라이언트가 Den 로그인 창을 엽니다. 로그인하고 허용하면 연결됩니다. 키를 다루지 않아도 됩니다.</p></div>
+<div class="card"><h3>키 연결</h3><p>로그인 연결을 지원하지 않는 클라이언트에 씁니다. 콘솔의 <a href="https://mcp.den.archi/console/keys#issue">「키 · 연결된 앱」</a> 화면에서 키를 발급해 설정에 입력합니다.</p></div>
+</div>
+<p class="note">아래 절차는 2026년 12월 20일 각 제조사 공식 문서를 기준으로 정리했습니다. 클라이언트 화면이 바뀌어 메뉴 이름이 다르면 <a href="mailto:support@den.archi">support@den.archi</a>로 알려 주시는 대로 안내를 고칩니다.</p>
+
+<div class="tabs" role="tablist" aria-label="클라이언트 종류">
+<button type="button" role="tab" aria-selected="true" data-tab="chat">채팅</button>
+<button type="button" role="tab" aria-selected="false" data-tab="agent">코딩 에이전트</button>
+<button type="button" role="tab" aria-selected="false" data-tab="editor">에디터</button>
 </div>
 
-<h2>키 방식 클라이언트</h2>
-<p class="note">커넥터 인증을 지원하지 않는 클라이언트에만 사용합니다. <code>{개인키}</code> 자리에 「키 · 연결된 앱」 화면에서 발급한 키를 입력합니다.</p>
+<div class="panel" data-panel="chat">
+<ul class="toc"><li><a href="#claude">Claude</a></li><li><a href="#chatgpt">ChatGPT</a></li><li><a href="#perplexity">Perplexity</a></li><li><a href="#lechat">Le Chat</a></li><li><a href="#unsupported">연결할 수 없는 곳</a></li></ul>
 
-<div class="card"><h3>claude.ai 웹·모바일(주소에 키를 입력하는 방식)</h3>
-<ol>
-<li>설정 → 커넥터(Connectors) → 커스텀 커넥터 추가를 엽니다.</li>
-<li>이름에 <code>Den</code>, URL에 아래 주소를 입력합니다.</li>
-<li>저장하면 채팅에서 Den 도구가 활성화됩니다.</li>
+<section class="client" id="claude" data-client="claude" data-method="oauth" data-redirects="https://claude.ai/api/mcp/auth_callback">
+<h3>Claude <span class="badge">로그인 연결</span></h3>
+<p class="cond">웹 · 데스크톱 · 모바일</p>
+<p>Claude 플러그인 디렉터리의 「Den : AEC Curator」로 연결합니다. 화면과 영상으로 정리한 절차는 <a href="guide-claude.html">Claude 연결 가이드</a>에 있습니다.</p>
+<details class="alt"><summary>Claude Desktop 설치 파일 · Claude Code</summary>
+<p>Claude Desktop: <a href="den.mcpb">den.mcpb</a>를 내려받아 설정 → 확장(Extensions) → Install Extension…에서 선택하고, 설치 창에 키를 입력합니다. 키는 OS 키체인에 저장됩니다.</p>
+<p>Claude Code(터미널):</p>
+<div class="cp"><pre><code>claude mcp add --transport http den https://mcp.den.archi/mcp --header &quot;Authorization: Bearer {키}&quot;</code></pre><button type="button">복사</button></div>
+</details>
+</section>
+
+<section class="client" id="chatgpt" data-client="chatgpt" data-method="oauth" data-redirects="https://chatgpt.com/connector_platform_oauth_redirect">
+<h3>ChatGPT <span class="badge">로그인 연결</span></h3>
+<p class="cond">chatgpt.com 웹에서만 추가할 수 있습니다. OpenAI 도움말 기준 Business · Enterprise · Edu 요금제에서 지원하고, 요금제에 따라 메뉴가 보이지 않을 수 있습니다. Business 워크스페이스는 관리자만 추가합니다.</p>
+<ol class="steps">
+<li>chatgpt.com 왼쪽 메뉴에서 Plugins(플러그인)를 열고 + 단추 → Add custom MCP server(사용자 지정 MCP 서버 추가)를 누릅니다.</li>
+<li>이름에 <code>Den</code>을 입력하고, Connection의 Server URL에 연결 주소를 붙여 넣습니다.
+<div class="cp"><pre><code>https://mcp.den.archi/mcp</code></pre><button type="button">복사</button></div></li>
+<li>Authentication은 OAuth를 고릅니다.</li>
+<li>위험 안내를 확인란에 표시하고 Create as a plugin을 누릅니다.</li>
+<li>Den 로그인 창이 열리면 로그인하고 허용합니다.</li>
+<li>새 대화에서 <code>@</code>를 입력하고 Den을 골라 질의합니다.</li>
 </ol>
-<pre>https://mcp.den.archi/mcp/&#123;개인키&#125;</pre>
-<p class="note">이 방식은 키가 주소에 포함됩니다. 화면 공유·캡처 시 키가 노출될 수 있습니다.</p></div>
+<details class="alt"><summary>로그인 연결이 되지 않을 때</summary>
+<p>Authentication을 No authentication으로 두고 Server URL에 키가 들어간 주소를 입력합니다. 이 방식은 주소에 키가 들어가므로 화면 공유와 캡처에 주의합니다.</p>
+<div class="cp"><pre><code>https://mcp.den.archi/mcp/{키}</code></pre><button type="button">복사</button></div>
+</details>
+</section>
 
-<div class="card"><h3>ChatGPT(개발자 모드)</h3>
-<ol>
-<li>설정 → 보안 및 로그인 → 개발자 모드를 켭니다.</li>
-<li>설정 → 앱·커넥터에서 커스텀 MCP를 추가하고, 인증은 "인증 없음"을 선택합니다.</li>
-<li>URL에 아래 주소를 입력합니다. 키가 주소에 포함됩니다.</li>
+<section class="client" id="perplexity" data-client="perplexity" data-method="oauth" data-redirects="https://www.perplexity.ai/rest/connections/oauth_callback">
+<h3>Perplexity <span class="badge">로그인 연결</span></h3>
+<p class="cond">웹 · Mac 앱. Perplexity 도움말 기준 Pro · Max · Enterprise 요금제에서 지원합니다. 조직 계정은 관리자가 구성원의 커넥터 추가를 허용해야 합니다.</p>
+<ol class="steps">
+<li>왼쪽 메뉴에서 Plugins를 열고 Add custom → Add MCP connector → Remote를 고릅니다.</li>
+<li>Name에 <code>Den</code>, MCP server URL에 연결 주소를 입력합니다.
+<div class="cp"><pre><code>https://mcp.den.archi/mcp</code></pre><button type="button">복사</button></div></li>
+<li>Advanced에서 Authentication을 OAuth, Transport를 Streamable HTTP로 고릅니다.</li>
+<li>확인란에 표시하고 Add as plugin을 누릅니다.</li>
+<li>Den 로그인 창이 열리면 로그인하고 허용합니다.</li>
 </ol>
-<pre>https://mcp.den.archi/mcp/&#123;개인키&#125;</pre></div>
+<details class="alt"><summary>로그인 연결이 되지 않을 때(키 연결)</summary>
+<p>Authentication을 API Key로 고르고 Den 키를 입력합니다. 키 입력이 받아지지 않으면 Authentication을 None으로 두고 MCP server URL에 키가 들어간 주소를 입력합니다.</p>
+<div class="cp"><pre><code>https://mcp.den.archi/mcp/{키}</code></pre><button type="button">복사</button></div>
+</details>
+</section>
 
-<div class="card"><h3>Claude Desktop</h3>
-<ol>
-<li><a href="den.mcpb">den.mcpb</a>를 내려받습니다.</li>
-<li>Claude Desktop → 설정 → 확장(Extensions) → Install Extension…에서 내려받은 파일을 선택합니다.</li>
-<li>설치 창에 키를 입력합니다. 키는 OS 키체인에 저장됩니다.</li>
-</ol></div>
+<section class="client" id="lechat" data-client="lechat" data-method="key" data-redirects="https://callback.mistral.ai/v1/integrations_auth/oauth2_callback">
+<h3>Le Chat (Mistral) <span class="badge key">키 연결</span></h3>
+<p class="cond">chat.mistral.ai. 커넥터는 관리자가 추가하며, 개인 요금제는 계정 소유자가 관리자입니다.</p>
+<ol class="steps">
+<li>Connectors 화면에서 + Add Connector를 누르고 Custom MCP Connector 탭을 고릅니다.</li>
+<li>Connector name에 <code>Den</code>을 입력하고, Server URL에 키가 들어간 주소를 입력합니다.
+<div class="cp"><pre><code>https://mcp.den.archi/mcp/{키}</code></pre><button type="button">복사</button></div></li>
+<li>Connect를 누릅니다. 인증 방식은 자동으로 정해집니다.</li>
+<li>My Connectors의 Den 카드 → Functions에서 자주 쓰는 기능을 Always allow로 두면 허용 확인이 줄어듭니다.</li>
+</ol>
+</section>
 
-<div class="card"><h3>Claude Code (터미널)</h3>
-<pre>claude mcp add --transport http den https://mcp.den.archi/mcp --header "Authorization: Bearer &#123;개인키&#125;"</pre></div>
+<section class="client" id="unsupported" data-client="gemini-app" data-method="none" data-redirects="https://oauth-redirect.googleusercontent.com/r/den">
+<h3>연결할 수 없는 곳 <span class="badge none">지원 전</span></h3>
+<ul>
+<li>Gemini 앱(gemini.google.com): 맞춤 앱 추가는 현재 미국 거주 18세 이상 개인 계정에 영어로만 제공되고, 로그인 연결만 지원합니다. Den은 아직 Gemini 앱의 로그인 연결을 받지 않습니다. 코딩 작업은 <a href="#gemini-cli">Gemini CLI</a>로 연결할 수 있습니다.</li>
+<li>Microsoft Copilot(개인용): 사용자 지정 MCP 서버를 추가하는 기능이 없습니다. 회사 계정은 관리자가 Microsoft 365 Copilot 커넥터로 등록합니다. 등록이 필요하면 <a href="mailto:support@den.archi">support@den.archi</a>로 문의합니다.</li>
+</ul>
+</section>
+</div>
 
-<div class="card"><h3>Codex CLI</h3>
-<p>키는 환경변수에 두고 참조합니다. 평문 저장을 피하기 위한 방식입니다.</p>
-<pre>export DEN_KEY="&#123;개인키&#125;"
-codex mcp add den --url https://mcp.den.archi/mcp --bearer-token-env-var DEN_KEY</pre></div>
+<div class="panel" data-panel="agent">
+<ul class="toc"><li><a href="#codex">Codex</a></li><li><a href="#gemini-cli">Gemini CLI</a></li><li><a href="#opencode">opencode</a></li><li><a href="#antigravity">Antigravity</a></li><li><a href="#cline">Cline</a></li></ul>
 
-<div class="card"><h3>Antigravity (Gemini)</h3>
-<p><code>~/.gemini/config/mcp_config.json</code>에 아래 설정을 입력합니다.</p>
-<pre>{"mcpServers":{"den":{"serverUrl":"https://mcp.den.archi/mcp",
-  "headers":{"Authorization":"Bearer &#123;개인키&#125;"}}}}</pre>
-<p>편집기 에이전트 패널 → MCP Servers → Manage MCP Servers → View raw config에서 편집합니다.</p></div>
+<section class="client" id="codex" data-client="codex" data-method="oauth" data-redirects="http://127.0.0.1:43123/callback">
+<h3>Codex <span class="badge">로그인 연결</span></h3>
+<p class="cond">Codex CLI · Codex IDE 확장 · ChatGPT 데스크톱 앱이 같은 설정(~/.codex/config.toml)을 씁니다. CLI에서 한 번 추가하면 셋 모두에 나타납니다.</p>
+<ol class="steps">
+<li>터미널에서 Den을 추가합니다.
+<div class="cp"><pre><code>codex mcp add den --url https://mcp.den.archi/mcp</code></pre><button type="button">복사</button></div></li>
+<li>브라우저에 Den 로그인 창이 열리면 로그인하고 허용합니다. 창이 열리지 않거나 다시 로그인해야 하면 아래 명령을 실행합니다.
+<div class="cp"><pre><code>codex mcp login den</code></pre><button type="button">복사</button></div></li>
+<li><code>codex mcp list</code> 또는 Codex 화면의 <code>/mcp</code>에서 <code>den</code>이 연결되었는지 확인합니다.</li>
+</ol>
+<details class="alt"><summary>브라우저가 없는 서버에서 쓸 때(키 연결)</summary>
+<p>키를 환경 변수에 두고 참조합니다. 설정 파일에 키가 평문으로 남지 않습니다.</p>
+<div class="cp"><pre><code>export DEN_API_KEY=&quot;{키}&quot;
+codex mcp add den --url https://mcp.den.archi/mcp --bearer-token-env-var DEN_API_KEY</code></pre><button type="button">복사</button></div>
+</details>
+</section>
 
-<p class="note">채널마다 별도의 키 사용을 권장합니다. 한 채널의 키가 유출되어도 다른 채널의 키는 영향을 받지 않습니다. 「키 · 연결된 앱」 화면에서 채널별로 발급합니다.</p>
+<section class="client" id="gemini-cli" data-client="gemini-cli" data-method="oauth" data-redirects="http://localhost:51234/oauth/callback">
+<h3>Gemini CLI <span class="badge">로그인 연결</span></h3>
+<p class="cond">로그인 창을 열 브라우저가 있는 PC에서 진행합니다.</p>
+<ol class="steps">
+<li>터미널에서 Den을 추가합니다. <code>--scope user</code>를 붙이면 모든 폴더에서 쓸 수 있습니다.
+<div class="cp"><pre><code>gemini mcp add --transport http --scope user den https://mcp.den.archi/mcp</code></pre><button type="button">복사</button></div></li>
+<li><code>gemini</code>를 실행하고 대화 화면에서 로그인 명령을 입력합니다. 도구 목록이 먼저 보이더라도 이 단계를 거쳐야 질의가 됩니다.
+<div class="cp"><pre><code>/mcp auth den</code></pre><button type="button">복사</button></div></li>
+<li>브라우저의 Den 로그인 창에서 로그인하고 허용합니다.</li>
+<li>대화 화면의 <code>/mcp</code>에서 <code>den</code>이 연결되었는지 확인합니다.</li>
+</ol>
+<details class="alt"><summary>브라우저가 없는 서버에서 쓸 때(키 연결)</summary>
+<div class="cp"><pre><code>gemini mcp add --transport http --scope user --header &quot;Authorization: Bearer {키}&quot; den https://mcp.den.archi/mcp</code></pre><button type="button">복사</button></div>
+<p>이 방식은 키가 설정 파일(~/.gemini/settings.json)에 평문으로 저장됩니다.</p>
+</details>
+</section>
+
+<section class="client" id="opencode" data-client="opencode" data-method="oauth" data-redirects="http://127.0.0.1:52817/callback">
+<h3>opencode <span class="badge">로그인 연결</span></h3>
+<ol class="steps">
+<li>터미널에서 Den을 추가합니다. <code>--global</code>을 붙이면 모든 프로젝트에서 쓸 수 있습니다.
+<div class="cp"><pre><code>opencode mcp add den --global --url https://mcp.den.archi/mcp</code></pre><button type="button">복사</button></div></li>
+<li>로그인 명령을 실행하고, 브라우저의 Den 로그인 창에서 로그인하고 허용합니다.
+<div class="cp"><pre><code>opencode mcp auth den</code></pre><button type="button">복사</button></div></li>
+<li><code>opencode mcp list</code>에서 <code>den</code>이 연결되었는지 확인합니다.</li>
+</ol>
+</section>
+
+<section class="client" id="antigravity" data-client="antigravity" data-method="key" data-redirects="https://antigravity.google/oauth-callback">
+<h3>Google Antigravity <span class="badge key">키 연결</span></h3>
+<ol class="steps">
+<li>Antigravity 앱에서 Plugins → Installed → MCP Servers의 Add MCP Server(+)를 누르고 + Custom을 고릅니다.</li>
+<li>Server URL에 연결 주소를 입력하고 Continue를 누릅니다. Name은 <code>den</code>으로 둡니다.
+<div class="cp"><pre><code>https://mcp.den.archi/mcp</code></pre><button type="button">복사</button></div></li>
+<li>Other options의 + Add extra header로 머리글을 추가하고 Add를 누릅니다. 이름은 <code>Authorization</code>, 내용은 <code>Bearer {키}</code>입니다.</li>
+</ol>
+<details class="alt"><summary>설정 파일로 추가할 때</summary>
+<p>~/.gemini/config/mcp_config.json에 아래 항목을 추가합니다. IDE에서는 에이전트 패널의 … → MCP Servers → Manage MCP Servers → View raw config로 엽니다.</p>
+<div class="cp"><pre><code>{{&quot;mcpServers&quot;: {{&quot;den&quot;: {{&quot;serverUrl&quot;: &quot;https://mcp.den.archi/mcp&quot;,
+  &quot;headers&quot;: {{&quot;Authorization&quot;: &quot;Bearer {키}&quot;}}}}}}}}</code></pre><button type="button">복사</button></div>
+</details>
+</section>
+
+<section class="client" id="cline" data-client="cline" data-method="key" data-redirects="http://127.0.0.1:1456/mcp/oauth/callback">
+<h3>Cline <span class="badge key">키 연결</span></h3>
+<p class="cond">VS Code · JetBrains 확장</p>
+<ol class="steps">
+<li>Cline 패널 위쪽의 MCP Servers 아이콘을 누르고 Configure 탭 → Configure MCP Servers로 설정 파일을 엽니다.</li>
+<li>mcpServers에 아래 항목을 추가하고 저장합니다. <code>"type": "streamableHttp"</code>를 빼면 다른 전송 방식으로 연결되므로 반드시 적습니다.
+<div class="cp"><pre><code>&quot;den&quot;: {{
+  &quot;type&quot;: &quot;streamableHttp&quot;,
+  &quot;url&quot;: &quot;https://mcp.den.archi/mcp&quot;,
+  &quot;headers&quot;: {{&quot;Authorization&quot;: &quot;Bearer {키}&quot;}}
+}}</code></pre><button type="button">복사</button></div></li>
+<li>MCP Servers 목록에서 <code>den</code>이 켜져 있는지 확인합니다.</li>
+</ol>
+</section>
+</div>
+
+<div class="panel" data-panel="editor">
+<ul class="toc"><li><a href="#cursor">Cursor</a></li><li><a href="#vscode">VS Code</a></li><li><a href="#windsurf">Windsurf</a></li></ul>
+
+<section class="client" id="cursor" data-client="cursor" data-method="oauth" data-redirects="https://www.cursor.com/agents/mcp/oauth/callback,http://localhost:8787/callback">
+<h3>Cursor <span class="badge">로그인 연결</span></h3>
+<p class="cond">Cursor 공식 문서는 2026년 12월 현재 제품을 Grok Build로 부릅니다. 설정 폴더(.cursor)는 바뀌지 않았습니다.</p>
+<ol class="steps">
+<li>홈 폴더의 ~/.cursor/mcp.json을 만들거나 열고 아래 내용을 입력합니다. 이미 다른 서버가 있으면 mcpServers 안에 <code>den</code> 항목만 추가합니다.
+<div class="cp"><pre><code>{
+  &quot;mcpServers&quot;: {
+    &quot;den&quot;: {&quot;url&quot;: &quot;https://mcp.den.archi/mcp&quot;}
+  }
+}</code></pre><button type="button">복사</button></div></li>
+<li>Cursor를 다시 시작하고 Customize → MCPs에서 <code>den</code>을 켭니다.</li>
+<li>Den 로그인 창이 열리면 로그인하고 허용합니다. 오류는 Output 패널의 MCP Logs에서 봅니다.</li>
+</ol>
+<details class="alt"><summary>로그인 연결이 되지 않을 때(키 연결)</summary>
+<p>키를 환경 변수 <code>DEN_API_KEY</code>에 저장하고 아래처럼 머리글을 추가합니다. 머리글이 적용되지 않으면 url에 키가 들어간 주소를 입력합니다.</p>
+<div class="cp"><pre><code>&quot;den&quot;: {
+  &quot;url&quot;: &quot;https://mcp.den.archi/mcp&quot;,
+  &quot;headers&quot;: {&quot;Authorization&quot;: &quot;Bearer ${env:DEN_API_KEY}&quot;}
+}</code></pre><button type="button">복사</button></div>
+<div class="cp"><pre><code>&quot;den&quot;: {&quot;url&quot;: &quot;https://mcp.den.archi/mcp/{키}&quot;}</code></pre><button type="button">복사</button></div>
+</details>
+</section>
+
+<section class="client" id="vscode" data-client="vscode" data-method="key" data-redirects="http://127.0.0.1:33418/,https://vscode.dev/redirect">
+<h3>VS Code (GitHub Copilot) <span class="badge key">키 연결</span></h3>
+<ol class="steps">
+<li>명령 팔레트에서 <code>Chat: Open Customizations</code>를 실행하고 MCP Servers → Add Server(+)를 누릅니다.</li>
+<li>HTTP (HTTP or Server-Sent Events)를 고르고, 주소에 키가 들어간 주소를 입력합니다.
+<div class="cp"><pre><code>https://mcp.den.archi/mcp/{키}</code></pre><button type="button">복사</button></div></li>
+<li>서버 ID에 <code>den</code>을 입력하고 Global을 고릅니다.</li>
+<li>서버 신뢰 확인 창에서 허용하고, 채팅에서 Den 도구가 호출되는지 확인합니다.</li>
+</ol>
+<details class="alt"><summary>주소에 키를 포함하지 않으려면(머리글)</summary>
+<p>~/.copilot/mcp-config.json에 아래 항목을 추가하고, VS Code를 띄우는 환경에 <code>DEN_API_KEY</code>를 설정합니다.</p>
+<div class="cp"><pre><code>{{&quot;mcpServers&quot;: {{&quot;den&quot;: {{&quot;type&quot;: &quot;http&quot;, &quot;url&quot;: &quot;https://mcp.den.archi/mcp&quot;,
+  &quot;headers&quot;: {{&quot;Authorization&quot;: &quot;Bearer ${{DEN_API_KEY}}&quot;}}}}}}}}</code></pre><button type="button">복사</button></div>
+</details>
+</section>
+
+<section class="client" id="windsurf" data-client="windsurf" data-method="key" data-redirects="http://localhost:8765/callback">
+<h3>Windsurf (Devin Desktop) <span class="badge key">키 연결</span></h3>
+<p class="cond">Windsurf는 2026년 6월부터 Devin Desktop으로 이름이 바뀌었습니다.</p>
+<ol class="steps">
+<li>키를 환경 변수 <code>DEN_API_KEY</code>에 저장합니다.</li>
+<li>설정 파일 ~/.config/devin/mcp_config.json(Windows는 %APPDATA%\devin\mcp_config.json)을 열고 아래 항목을 추가합니다. Agents 창의 Customize → MCPs에서 설정 파일을 열 수 있습니다.
+<div class="cp"><pre><code>{{&quot;mcpServers&quot;: {{&quot;den&quot;: {{&quot;url&quot;: &quot;https://mcp.den.archi/mcp&quot;,
+  &quot;headers&quot;: {{&quot;Authorization&quot;: &quot;Bearer ${{env:DEN_API_KEY}}&quot;}}}}}}}}</code></pre><button type="button">복사</button></div></li>
+<li>Customize → MCPs 목록에서 den을 켜고 새로 고칩니다.</li>
+</ol>
+</section>
+</div>
+
+<h2>자주 묻는 질문</h2>
+<div class="card"><h3>로그인 연결과 키 연결 가운데 무엇을 쓰면 됩니까?</h3><p>클라이언트가 지원하면 로그인 연결을 씁니다. 키를 복사하거나 보관하지 않아도 됩니다. 이 화면에서 「키 연결」로 표시한 클라이언트는 키를 씁니다.</p></div>
+<div class="card"><h3>키가 노출되었으면 어떻게 합니까?</h3><p><a href="https://mcp.den.archi/console/keys">「키 · 연결된 앱」</a> 화면에서 그 키를 폐기하고 새로 발급합니다. 클라이언트마다 다른 키를 쓰면 한 키를 폐기해도 다른 클라이언트는 계속 쓸 수 있습니다.</p></div>
+<div class="card"><h3>연결은 어떻게 해제합니까?</h3><p>클라이언트 설정에서 Den 항목을 지우고, 「키 · 연결된 앱」 화면에서 연결된 앱이나 키를 폐기합니다.</p></div>
+<div class="card"><h3>연결했는데 답에 Den 근거가 나오지 않습니다.</h3><p>질의에 「Den으로」를 붙이면 AI가 Den 도구를 먼저 부릅니다. 도구 목록은 보이는데 질의가 실패하면 로그인 단계가 끝나지 않은 상태이므로, 해당 클라이언트의 로그인 명령을 다시 실행합니다.</p></div>
 
 <h2>질의 예시</h2>
 <p>연결한 뒤 평소 쓰는 말로 질의합니다. 괄호 안은 Den이 쓰는 기능입니다.</p>
 <ul>
-<li>&quot;부산 수영구 대지인데, 중정형 카페가 기후적으로 맞을까? Den으로 확인해 줘&quot; <span style="color:var(--mut)">(대지 조건 확인)</span></li>
-<li>&quot;이 평면(방 구성 설명)에서 법규상 문제될 부분을 Den으로 검토해 줘&quot; <span style="color:var(--mut)">(평면 법규 검토)</span></li>
-<li>&quot;철근콘크리트 골조 1개층 시공 순서를 Den으로 정리해 줘&quot; <span style="color:var(--mut)">(공정 순서 구성)</span></li>
-<li>&quot;필로티가 자유평면을 가능하게 한 이유를 Den 근거로 설명해 줘&quot; <span style="color:var(--mut)">(인과 설명)</span></li>
-<li>&quot;직통계단 보행거리 기준이 뭐였지? Den에서 조항이랑 같이 알려 줘&quot; <span style="color:var(--mut)">(기준·조문 찾기)</span></li>
+<li>"부산 수영구 대지인데, 중정형 카페가 기후적으로 맞을까? Den으로 확인해 줘" (대지 조건 확인)</li>
+<li>"이 평면(방 구성 설명)에서 법규상 문제될 부분을 Den으로 검토해 줘" (평면 법규 검토)</li>
+<li>"철근콘크리트 골조 1개층 시공 순서를 Den으로 정리해 줘" (공정 순서 구성)</li>
+<li>"직통계단 보행거리 기준이 뭐였지? Den에서 조항이랑 같이 알려 줘" (기준·조문 찾기)</li>
 </ul>
-
-<h2>질의 요령</h2>
-<ul>
-<li>넓은 질의는 개념 단위로 나누어 질의합니다.</li>
-<li>대지가 있으면 지역을 먼저 지정합니다. Den은 기후·관할 조건을 정한 뒤 이후 응답에 적용합니다.</li>
-<li>미보유 표시는 해당 주제를 아직 보유하지 않았다는 뜻입니다.</li>
-</ul>
+<p>미보유 표시는 해당 주제를 아직 보유하지 않았다는 뜻입니다.</p>
 
 <p><a href="terms.html">이용약관</a> · <a href="privacy.html">개인정보 처리방침</a></p>
 
@@ -132,6 +310,30 @@ codex mcp add den --url https://mcp.den.archi/mcp --bearer-token-env-var DEN_KEY
 <p><a class="cta" href="https://mcp.den.archi/signup?from=landing">시작하기</a></p>
 <p class="note">문의: <a href="mailto:support@den.archi">support@den.archi</a></p>
 </div>
+<script>
+(function(){
+  var tabs=document.querySelectorAll('.tabs button'), panels=document.querySelectorAll('.panel');
+  function show(name){
+    for(var i=0;i<tabs.length;i++)tabs[i].setAttribute('aria-selected',tabs[i].getAttribute('data-tab')===name?'true':'false');
+    for(var j=0;j<panels.length;j++)panels[j].hidden=panels[j].getAttribute('data-panel')!==name;
+  }
+  for(var i=0;i<tabs.length;i++)tabs[i].addEventListener('click',function(){show(this.getAttribute('data-tab'));});
+  /* 주소의 #클라이언트로 들어오면 그 묶음을 연다 */
+  function fromHash(def){var h=location.hash.slice(1), sec=h&&document.getElementById(h), pn=sec&&sec.closest('.panel'); if(pn)show(pn.getAttribute('data-panel')); else if(def)show(def);}
+  fromHash('chat'); window.addEventListener('hashchange',function(){fromHash();});
+  document.addEventListener('click',function(e){
+    var a=e.target.closest&&e.target.closest('a[href^="#"]'); if(!a)return;
+    var t=document.getElementById(a.getAttribute('href').slice(1)), p=t&&t.closest('.panel');
+    if(p&&p.hidden)show(p.getAttribute('data-panel'));
+  });
+  var bs=document.querySelectorAll('.cp button');
+  for(var k=0;k<bs.length;k++)bs[k].addEventListener('click',function(){
+    var b=this, t=b.parentNode.querySelector('pre').textContent;
+    function done(){b.textContent='복사됨';setTimeout(function(){b.textContent='복사';},1500);}
+    if(navigator.clipboard&&navigator.clipboard.writeText)navigator.clipboard.writeText(t).then(done,function(){});
+  });
+})();
+</script>
 <!-- 익명 방문 집계를 위한 1픽셀 이미지입니다. -->
 <img src="https://mcp.den.archi/pv.gif" alt="" width="1" height="1"
      referrerpolicy="no-referrer" style="position:absolute;width:1px;height:1px;opacity:0;pointer-events:none">
