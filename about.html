@@ -923,19 +923,41 @@ section.about-hero{min-height:0;display:block;padding-top:9.5rem;padding-bottom:
 </script>
 <script>
 (function(){
-  var OK = ['smithery','landing','glama','pulsemcp','mcpso','github','mcpb','punkpeye','tensorblock','den_repo','den_registry','geeknews','disquiet','linkedin','xcom','threads','careerly','openchat','demo','direct','developer_community','aec_community','practice_article','mcp_directory','cursor','practical_reason_sequence','a220-txx','youtube','shorts','instagram','naver_blog','seminar','expo','press','newsletter'];
+  var OK = ['blog','landing','smithery','glama','pulsemcp','mcpso','github','mcpb','punkpeye','tensorblock','den_repo','den_registry','geeknews','xcom','threads','facebook','disquiet','linkedin','careerly','openchat','demo','direct','developer_community','aec_community','practice_article','mcp_directory','cursor','practical_reason_sequence','a220-txx','youtube','shorts','instagram','naver_blog','seminar','expo','press','newsletter'];
+  // 짧은 이름과 utm_source 표기. 정본은 machine/key_label.SOURCE_ALIASES
+  var ALIAS = {x:'xcom',twitter:'xcom',fb:'facebook',ig:'instagram',th:'threads',yt:'youtube',li:'linkedin',naver:'naver_blog',nb:'naver_blog'};
   try {
-    var f=(new URLSearchParams(location.search).get('from')||'').toLowerCase();
-    var guides=document.querySelectorAll('a[href^="beta.html"]');
-    for(var j=0;j<guides.length;j++)guides[j].href=f&&OK.indexOf(f)>=0?'beta.html?from='+encodeURIComponent(f):'beta.html';
-    var links=document.querySelectorAll('a[href*="mcp.den.archi/signup"]');
-    for(var i=0;i<links.length;i++){
-      var signup=new URL(links[i].href);
-      signup.searchParams.set('via','landing');
-      if(f&&OK.indexOf(f)>=0)signup.searchParams.set('from',f);
-      else signup.searchParams.delete('from');
-      links[i].href=signup.toString();
+    var q = new URLSearchParams(location.search);
+    // 목록 안의 첫 표지를 쓴다. 우리가 단 from · src 가 목록 밖이면 원문 대신 tag=unlisted 만 넘겨
+    // 가입 서버가 「태그 없음」과 구분하게 한다. 목록 밖 utm 은 우리 표지가 아니므로 세지 않는다.
+    var f = '', unlisted = q.get('tag') === 'unlisted', names = ['from', 'src', 'utm_source'];
+    for (var n = 0; n < names.length && !f; n++) {
+      var v = (q.get(names[n]) || '').trim().toLowerCase();
+      if (Object.prototype.hasOwnProperty.call(ALIAS, v)) v = ALIAS[v];
+      if (v && OK.indexOf(v) >= 0) f = v;
+      else if (v && names[n] !== 'utm_source') unlisted = true;
     }
+    if (f) unlisted = false;
+    var carry = f ? '?from=' + encodeURIComponent(f) : unlisted ? '?tag=unlisted' : '';
+    var mark=function(){
+      ['index.html','beta.html'].forEach(function(page){
+        var inner=document.querySelectorAll('a[href^="'+page+'"]');
+        for(var j=0;j<inner.length;j++)inner[j].href=page+carry;
+      });
+      var links=document.querySelectorAll('a[href*="mcp.den.archi/signup"]');
+      for(var i=0;i<links.length;i++){
+        var signup=new URL(links[i].href);
+        signup.searchParams.set('via','landing');
+        if(f)signup.searchParams.set('from',f);
+        else signup.searchParams.delete('from');
+        if(unlisted)signup.searchParams.set('tag','unlisted');
+        links[i].href=signup.toString();
+      }
+    };
+    mark();
+    // 언어 전환은 문구를 다시 그려 문장 안의 링크를 원래 주소로 되돌린다.
+    var toggle=document.getElementById('langbtn');
+    if(toggle)toggle.addEventListener('click',mark);
   } catch(e) { /* 표지가 없으면 via=landing 주소를 그대로 쓴다. */ }
 })();
 </script>
