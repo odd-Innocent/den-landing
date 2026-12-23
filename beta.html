@@ -67,7 +67,7 @@ ul,ol{padding-left:20px} li{margin:6px 0}
 
 <h2>시작 전에</h2>
 <ol>
-<li><a href="https://mcp.den.archi/signup?from=landing">mcp.den.archi</a>에서 가입하고, 확인 메일의 링크를 열어 계정을 활성화합니다.</li>
+<li><a href="https://mcp.den.archi/signup?via=landing">mcp.den.archi</a>에서 가입하고, 확인 메일의 링크를 열어 계정을 활성화합니다.</li>
 <li>가입한 계정으로 진행합니다.</li>
 <li>Den 연결 주소는 하나입니다.
 <div class="cp"><pre><code>https://mcp.den.archi/mcp</code></pre><button type="button">복사</button></div></li>
@@ -307,7 +307,7 @@ codex mcp add den --url https://mcp.den.archi/mcp --bearer-token-env-var DEN_API
 <p><a href="terms.html">이용약관</a> · <a href="privacy.html">개인정보 처리방침</a></p>
 
 <h2>가입</h2>
-<p><a class="cta" href="https://mcp.den.archi/signup?from=landing">시작하기</a></p>
+<p><a class="cta" href="https://mcp.den.archi/signup?via=landing">시작하기</a></p>
 <p class="note">문의: <a href="mailto:support@den.archi">support@den.archi</a></p>
 </div>
 <script>
@@ -339,20 +339,36 @@ codex mcp add den --url https://mcp.den.archi/mcp --bearer-token-env-var DEN_API
      referrerpolicy="no-referrer" style="position:absolute;width:1px;height:1px;opacity:0;pointer-events:none">
 <script>
 (function(){
-  var OK = ['smithery','landing','glama','pulsemcp','mcpso','github','mcpb','punkpeye','tensorblock','den_repo','den_registry','geeknews','disquiet','linkedin','xcom','threads','careerly','openchat','demo','direct','developer_community','aec_community','practice_article','mcp_directory','cursor','practical_reason_sequence','a220-txx','youtube','shorts','instagram','naver_blog','seminar','expo','press','newsletter'];
+  var OK = ['blog','landing','smithery','glama','pulsemcp','mcpso','github','mcpb','punkpeye','tensorblock','den_repo','den_registry','geeknews','xcom','threads','facebook','disquiet','linkedin','careerly','openchat','demo','direct','developer_community','aec_community','practice_article','mcp_directory','cursor','practical_reason_sequence','a220-txx','youtube','shorts','instagram','naver_blog','seminar','expo','press','newsletter'];
+  // 짧은 이름과 utm_source 표기. 정본은 machine/key_label.SOURCE_ALIASES
+  var ALIAS = {x:'xcom',twitter:'xcom',fb:'facebook',ig:'instagram',th:'threads',yt:'youtube',li:'linkedin',naver:'naver_blog',nb:'naver_blog'};
   try {
-    var f=(new URLSearchParams(location.search).get('from')||'').toLowerCase();
-    var accepted=f&&OK.indexOf(f)>=0?f:'';
+    var q = new URLSearchParams(location.search);
+    // 목록 안의 첫 표지를 쓴다. 우리가 단 from · src 가 목록 밖이면 원문 대신 tag=unlisted 만 넘겨
+    // 가입 서버가 「태그 없음」과 구분하게 한다. 목록 밖 utm 은 우리 표지가 아니므로 세지 않는다.
+    var f = '', unlisted = q.get('tag') === 'unlisted', names = ['from', 'src', 'utm_source'];
+    for (var n = 0; n < names.length && !f; n++) {
+      var v = (q.get(names[n]) || '').trim().toLowerCase();
+      if (Object.prototype.hasOwnProperty.call(ALIAS, v)) v = ALIAS[v];
+      if (v && OK.indexOf(v) >= 0) f = v;
+      else if (v && names[n] !== 'utm_source') unlisted = true;
+    }
+    if (f) unlisted = false;
+    var carry = f ? '?from=' + encodeURIComponent(f) : unlisted ? '?tag=unlisted' : '';
+    var accepted=f;
     var homes=document.querySelectorAll('a[href="./"]');
-    for(var j=0;j<homes.length;j++)homes[j].href=accepted?'./?from='+encodeURIComponent(accepted):'./';
+    for(var j=0;j<homes.length;j++)homes[j].href='./'+carry;
+    var setup=document.querySelectorAll('a[href^="guide-claude.html"]');
+    for(var k=0;k<setup.length;k++)setup[k].href='guide-claude.html'+carry;
     var links=document.querySelectorAll('a[href*="mcp.den.archi/signup"]');
     for(var i=0;i<links.length;i++){
       var signup=new URL(links[i].href);
       signup.searchParams.set('via','landing');
       if(accepted)signup.searchParams.set('from',accepted);
+      if(unlisted)signup.searchParams.set('tag','unlisted');
       links[i].href=signup.toString();
     }
-  } catch(e) { /* 표지가 없거나 거절되면 기존 landing 표지를 그대로 쓴다. */ }
+  } catch(e) { /* 표지가 없거나 거절되면 via=landing 주소를 그대로 쓴다. */ }
 })();
 </script>
 </body>
