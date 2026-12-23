@@ -1132,9 +1132,22 @@ html.reduced .hero-actions{opacity:1!important;transform:none!important}
   // ★이 목록은 machine/key_label.SOURCES 의 부분집합이어야 한다. 여기만 늘리면
   //  방문은 채널별로 세면서 **가입은 서버가 통째로 버린다**(2026-09-01 실측 결함).
   //  지키는 자: test_src_vocab_parity.py · test_landing_source_transport.py(실제 JS 대조)
-  var OK = ['smithery','landing','glama','pulsemcp','mcpso','github','mcpb','punkpeye','tensorblock','den_repo','den_registry','geeknews','disquiet','linkedin','xcom','threads','careerly','openchat','demo','direct','developer_community','aec_community','practice_article','mcp_directory','cursor','practical_reason_sequence','a220-txx','youtube','shorts','instagram','naver_blog','seminar','expo','press','newsletter'];
+  var OK = ['blog','landing','smithery','glama','pulsemcp','mcpso','github','mcpb','punkpeye','tensorblock','den_repo','den_registry','geeknews','xcom','threads','facebook','disquiet','linkedin','careerly','openchat','demo','direct','developer_community','aec_community','practice_article','mcp_directory','cursor','practical_reason_sequence','a220-txx','youtube','shorts','instagram','naver_blog','seminar','expo','press','newsletter'];
+  // 짧은 이름과 utm_source 표기. 정본은 machine/key_label.SOURCE_ALIASES
+  var ALIAS = {x:'xcom',twitter:'xcom',fb:'facebook',ig:'instagram',th:'threads',yt:'youtube',li:'linkedin',naver:'naver_blog',nb:'naver_blog'};
   try {
-    var f = (new URLSearchParams(location.search).get('from') || '').toLowerCase();
+    var q = new URLSearchParams(location.search);
+    // 목록 안의 첫 표지를 쓴다. 우리가 단 from · src 가 목록 밖이면 원문 대신 tag=unlisted 만 넘겨
+    // 가입 서버가 「태그 없음」과 구분하게 한다. 목록 밖 utm 은 우리 표지가 아니므로 세지 않는다.
+    var f = '', unlisted = q.get('tag') === 'unlisted', names = ['from', 'src', 'utm_source'];
+    for (var n = 0; n < names.length && !f; n++) {
+      var v = (q.get(names[n]) || '').trim().toLowerCase();
+      if (Object.prototype.hasOwnProperty.call(ALIAS, v)) v = ALIAS[v];
+      if (v && OK.indexOf(v) >= 0) f = v;
+      else if (v && names[n] !== 'utm_source') unlisted = true;
+    }
+    if (f) unlisted = false;
+    var carry = f ? '?from=' + encodeURIComponent(f) : unlisted ? '?tag=unlisted' : '';
     if (f && OK.indexOf(f) >= 0) {
       var img = document.getElementById('pv');
       if (img) img.src = 'https://mcp.den.archi/pv.gif?from=' + encodeURIComponent(f);
@@ -1142,15 +1155,16 @@ html.reduced .hero-actions{opacity:1!important;transform:none!important}
     // A600: 출처(from)와 우리 랜딩 경유(via)는 서로 다른 사실이다.
     // 무표식 방문도 via는 실리며, 허용되지 않은 출처를 만들지 않는다.
     var about = document.querySelectorAll('a[href^="about.html"]');
-    for (var j = 0; j < about.length; j++) about[j].href = f && OK.indexOf(f) >= 0 ? 'about.html?from=' + encodeURIComponent(f) : 'about.html';
+    for (var j = 0; j < about.length; j++) about[j].href = 'about.html' + carry;
     var guides = document.querySelectorAll('a[href^="beta.html"]');
-    for (var k = 0; k < guides.length; k++) guides[k].href = f && OK.indexOf(f) >= 0 ? 'beta.html?from=' + encodeURIComponent(f) : 'beta.html';
+    for (var k = 0; k < guides.length; k++) guides[k].href = 'beta.html' + carry;
     var as = document.querySelectorAll('a[href*="mcp.den.archi/signup"]');
     for (var i = 0; i < as.length; i++) {
       var signup = new URL(as[i].href);
       signup.searchParams.set('via', 'landing');
       if (f && OK.indexOf(f) >= 0) signup.searchParams.set('from', f);
       else signup.searchParams.delete('from');
+      if (unlisted) signup.searchParams.set('tag', 'unlisted');
       as[i].href = signup.toString();
     }
   } catch (e) { /* 표지가 없으면 비콘은 원래대로 간다 — 분모는 안 잃는다 */ }
