@@ -55,7 +55,7 @@ figcaption{font-size:13px;color:var(--mut);padding:8px 12px;border-top:1px solid
 
 <h2>준비</h2>
 <ul>
-<li>Den 계정: <a href="https://mcp.den.archi/signup">mcp.den.archi</a>에서 가입하고, 받은 확인 메일의 링크를 열어 계정을 활성화합니다.</li>
+<li>Den 계정: <a href="https://mcp.den.archi/signup?via=landing">mcp.den.archi</a>에서 가입하고, 받은 확인 메일의 링크를 열어 계정을 활성화합니다.</li>
 <li>Claude 계정: Claude 웹 또는 데스크톱 앱에서 진행합니다.</li>
 </ul>
 
@@ -118,5 +118,25 @@ figcaption{font-size:13px;color:var(--mut);padding:8px 12px;border-top:1px solid
 <li>문의: <a href="support.html">지원 페이지</a> · support@den.archi</li>
 </ul>
 </div>
+<script>
+(function(){
+  // 앞 화면에서 실어 준 유입 표지를 가입 링크로 옮긴다. 목록 대조는 가입 서버가 한다.
+  try {
+    var q = new URLSearchParams(location.search), f = (q.get('from') || '').slice(0, 40);
+    var name = f ? 'from' : 'tag', value = f || (q.get('tag') === 'unlisted' ? 'unlisted' : '');
+    var pages = ['./', 'beta.html'];
+    for (var p = 0; value && p < pages.length; p++) {
+      var inner = document.querySelectorAll(p ? 'a[href^="beta.html"]' : 'a[href="./"]');
+      for (var j = 0; j < inner.length; j++) inner[j].href = pages[p] + '?' + name + '=' + encodeURIComponent(value);
+    }
+    var links = document.querySelectorAll('a[href*="mcp.den.archi/signup"]');
+    for (var i = 0; value && i < links.length; i++) {
+      var signup = new URL(links[i].href);
+      signup.searchParams.set(name, value);
+      links[i].href = signup.toString();
+    }
+  } catch (e) { /* 표지 없이도 가입 링크는 그대로 열린다. */ }
+})();
+</script>
 </body>
 </html>
